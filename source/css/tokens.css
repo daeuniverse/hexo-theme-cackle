@@ -1,0 +1,161 @@
+/* ============================================================
+   cackle theme · Material Design 3 design tokens
+   色彩 / 形状 / 排版 / 动效 —— 浅色 + 深色
+   ============================================================ */
+
+:root {
+  /* ---------- 形状 ---------- */
+  --md-shape-extra-small: 4px;
+  --md-shape-small: 8px;
+  --md-shape-medium: 12px;
+  --md-shape-large: 16px;
+  --md-shape-extra-large: 28px;
+  --md-shape-pill: 999px;
+
+  /* ---------- 字体 ---------- */
+  --md-font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", Roboto, "Helvetica Neue", system-ui, -apple-system, sans-serif;
+  --md-font-mono: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas,
+    "Liberation Mono", Menlo, monospace;
+
+  /* ---------- 排版 ---------- */
+  --md-type-display-lg: 57px / 64px;
+  --md-type-display-md: 45px / 52px;
+  --md-type-headline-lg: 32px / 40px;
+  --md-type-headline-md: 28px / 36px;
+  --md-type-headline-sm: 24px / 32px;
+  --md-type-title-lg: 22px / 28px;
+  --md-type-title-md: 16px / 24px;
+  --md-type-title-sm: 14px / 20px;
+  --md-type-body-lg: 16px / 24px;
+  --md-type-body-md: 14px / 20px;
+  --md-type-body-sm: 12px / 16px;
+  --md-type-label-lg: 14px / 20px;
+  --md-type-label-md: 12px / 16px;
+  --md-type-label-sm: 11px / 16px;
+
+  /* ---------- 动效 ---------- */
+  --md-motion-1: 100ms cubic-bezier(0.2, 0, 0, 1);
+  --md-motion-2: 200ms cubic-bezier(0.2, 0, 0, 1);
+  --md-motion-3: 300ms cubic-bezier(0.2, 0, 0, 1);
+  --md-motion-4: 400ms cubic-bezier(0.2, 0, 0, 1);
+  --md-motion-emphasized: 500ms cubic-bezier(0.2, 0, 0, 1);
+  --md-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --md-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3);
+
+  /* ---------- 布局尺寸 ---------- */
+  --md-top-app-bar-height: 64px;
+  --md-drawer-width: 280px;
+  --md-toc-width: 240px;
+  --md-content-max: 860px;
+
+  /* ========== 色彩 · 浅色（M3 紫色基线） ========== */
+  --md-primary: #6750a4;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #eaddff;
+  --md-on-primary-container: #21005d;
+  --md-secondary: #625b71;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #e8def8;
+  --md-on-secondary-container: #1d192b;
+  --md-tertiary: #7d5260;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #ffd8e4;
+  --md-on-tertiary-container: #31111d;
+  --md-error: #b3261e;
+  --md-on-error: #ffffff;
+  --md-error-container: #f9dedc;
+  --md-on-error-container: #410e0b;
+  --md-background: #fef7ff;
+  --md-on-background: #1d1b20;
+  --md-surface: #fef7ff;
+  --md-on-surface: #1d1b20;
+  --md-surface-variant: #e7e0ec;
+  --md-on-surface-variant: #49454f;
+  --md-outline: #79747e;
+  --md-outline-variant: #cac4d0;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f7f2fa;
+  --md-surface-container: #f3edf7;
+  --md-surface-container-high: #ece6f0;
+  --md-surface-container-highest: #e6e0e9;
+  --md-inverse-surface: #322f35;
+  --md-inverse-on-surface: #f5eff7;
+  --md-inverse-primary: #d0bcff;
+  --md-surface-tint: #6750a4;
+  --md-scrim: rgba(0, 0, 0, 0.4);
+  --md-on-surface-opacity-1: rgba(29, 27, 32, 0.08);   /* state layer hover */
+  --md-on-surface-opacity-2: rgba(29, 27, 32, 0.12);   /* state layer pressed */
+
+  /* 代码块配色（浅色） */
+  --md-code-bg: #f3edf7;
+  --md-code-fg: #1d1b20;
+  --md-code-keyword: #7c2d92;
+  --md-code-string: #006d41;
+  --md-code-number: #9b5300;
+  --md-code-function: #00429b;
+  --md-code-comment: #6e6a72;
+  --md-code-attr: #8a3a00;
+  --md-code-tag: #004a94;
+  --md-code-built-in: #00429b;
+  --md-code-title: #00429b;
+  --md-code-meta: #625b71;
+  --md-code-gutter: #a39daa;
+  --md-code-line-hover: rgba(103, 80, 164, 0.06);
+}
+
+/* ========== 色彩 · 深色 ========== */
+[data-theme="dark"] {
+  --md-primary: #d0bcff;
+  --md-on-primary: #381e72;
+  --md-primary-container: #4f378b;
+  --md-on-primary-container: #eaddff;
+  --md-secondary: #ccc2dc;
+  --md-on-secondary: #332d41;
+  --md-secondary-container: #4a4458;
+  --md-on-secondary-container: #e8def8;
+  --md-tertiary: #efb8c8;
+  --md-on-tertiary: #492532;
+  --md-tertiary-container: #633b48;
+  --md-on-tertiary-container: #ffd8e4;
+  --md-error: #f2b8b5;
+  --md-on-error: #601410;
+  --md-error-container: #8c1d18;
+  --md-on-error-container: #f9dedc;
+  --md-background: #141218;
+  --md-on-background: #e6e0e9;
+  --md-surface: #141218;
+  --md-on-surface: #e6e0e9;
+  --md-surface-variant: #49454f;
+  --md-on-surface-variant: #cac4d0;
+  --md-outline: #938f99;
+  --md-outline-variant: #49454f;
+  --md-surface-container-lowest: #0f0d13;
+  --md-surface-container-low: #1d1b20;
+  --md-surface-container: #211f26;
+  --md-surface-container-high: #2b2930;
+  --md-surface-container-highest: #36343b;
+  --md-inverse-surface: #e6e0e9;
+  --md-inverse-on-surface: #322f35;
+  --md-inverse-primary: #6750a4;
+  --md-scrim: rgba(0, 0, 0, 0.55);
+  --md-on-surface-opacity-1: rgba(230, 224, 233, 0.08);
+  --md-on-surface-opacity-2: rgba(230, 224, 233, 0.12);
+
+  /* 代码块配色（深色） */
+  --md-code-bg: #211f26;
+  --md-code-fg: #e6e0e9;
+  --md-code-keyword: #d0bcff;
+  --md-code-string: #9fd8b8;
+  --md-code-number: #f3b37a;
+  --md-code-function: #9ec8ff;
+  --md-code-comment: #8f8a96;
+  --md-code-attr: #f0b98c;
+  --md-code-tag: #8cc7ff;
+  --md-code-built-in: #9ec8ff;
+  --md-code-title: #9ec8ff;
+  --md-code-meta: #ccc2dc;
+  --md-code-gutter: #79747e;
+  --md-code-line-hover: rgba(208, 188, 255, 0.07);
+}

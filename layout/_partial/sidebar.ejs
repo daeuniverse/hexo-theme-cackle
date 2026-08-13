@@ -1,0 +1,57 @@
+<%
+  // 当前版本 + 当前语言下的文档列表（按主题 menu 顺序渲染）
+  var currentVersion = page.api_version || (site.api_versions && site.api_versions.length ? site.api_versions[0].name : '');
+  var currentLang = page.lang || (site.api_languages && site.api_languages.length ? site.api_languages[0].path : '');
+  var currentVersionDocs = [];
+  if (site.api_versions) {
+    site.api_versions.forEach(function (v) {
+      if (v.name === currentVersion) {
+        currentVersionDocs = (v.langs && v.langs[currentLang]) ? v.langs[currentLang] : v.docs;
+      }
+    });
+  }
+  var latestVersion = site.api_versions && site.api_versions.length ? site.api_versions[site.api_versions.length - 1].name : '';
+%>
+<aside class="drawer" id="drawer" aria-label="<%= __('header.nav') %>">
+  <div class="drawer__header">
+    <div class="drawer__version">
+      <svg class="icon"><use href="#i-history"/></svg>
+      <span><%= currentVersion %></span>
+      <% if (currentVersion !== latestVersion && latestVersion) { %>
+        <span class="tag tag--tonal"><%= __('doc.outdated_hint') %></span>
+      <% } %>
+    </div>
+    <button class="icon-btn drawer__close" id="drawer-close" type="button" aria-label="<%= __('header.close') %>">
+      <svg class="icon"><use href="#i-close"/></svg>
+    </button>
+  </div>
+  <nav class="drawer__nav">
+    <ul class="nav-list">
+      <% theme.menu.forEach(function (item) { %>
+        <%
+          var doc = null;
+          currentVersionDocs.forEach(function (d) { if (d.rel === item.file) doc = d; });
+          // 菜单标题优先从语言包取（key = menu.<file>），缺失时回退到主题配置
+          var menuTitle = __('menu.' + item.file);
+          if (menuTitle.indexOf('menu.') === 0) menuTitle = item.title;
+        %>
+        <% if (doc) { %>
+          <li class="nav-list__item">
+            <a class="nav-item <%= page.path === doc.path ? 'is-active' : '' %>" href="<%- url_for(doc.path) %>">
+              <svg class="icon nav-item__icon"><use href="#i-description"/></svg>
+              <span class="nav-item__text"><%= menuTitle %></span>
+            </a>
+          </li>
+        <% } %>
+      <% }) %>
+    </ul>
+  </nav>
+  <div class="drawer__footer">
+    <a class="drawer__home" href="<%- url_for('/') %>">
+      <svg class="icon"><use href="#i-arrow-back"/></svg>
+      <span><%= __('sidebar.back_home') %></span>
+    </a>
+    <p class="drawer__powered">Cackle Theme · MD3</p>
+  </div>
+</aside>
+<div class="drawer-scrim" id="drawer-scrim" hidden></div>

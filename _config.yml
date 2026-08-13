@@ -1,0 +1,100 @@
+# ============================================================
+# cackle 主题默认配置
+# 站点根目录的 _config.cackle.yml 会覆盖这里的同名配置
+# ============================================================
+
+# 侧边栏导航（文件名 -> 标题）
+menu:
+  - title: 快速开始
+    file: getting-started
+  - title: 认证
+    file: authentication
+  - title: 用户 API
+    file: users
+  - title: 订单 API
+    file: orders
+  - title: 错误码
+    file: errors
+
+# 是否启用客户端搜索
+search: true
+
+# 代码块行号
+code_block_line_number: true
+
+# 页内目录最大层级
+toc_max_depth: 3
+
+# ---------- 语言协商（浏览器 Accept-Language 自动匹配） ----------
+# 访问站点根路径 / 时，根据浏览器「默认请求语言」自动跳转到对应语言的文档；
+# 匹配规则：aliases 显式映射 > 完整匹配 > 主语言前缀匹配 > fallback 兜底。
+# （hexo server 由 scripts/lang-redirect.js 服务端处理；
+#   纯静态部署时由 index.ejs 内置脚本按同一规则处理）
+language_negotiation:
+  # 是否启用协商（false 时 / 不做任何自动跳转，直接显示默认语言首页）
+  enabled: true
+  # 兜底语言：所有候选都匹配不到时使用的语言（languages.yaml 的 path；
+  #   缺省 en，站点没有 en 时自动回退默认语言）
+  fallback: en
+  # 显式映射：浏览器语言标签 → 站点语言 path（可选）。
+  #   命中的标签直接使用映射的语言，不再走自动匹配规则。
+  #   未配置或未命中时按自动规则匹配（完整匹配 → 主语言前缀匹配）。
+  # 示例：
+  # aliases:
+  #   zh: zh-cn          # 浏览器 zh → 中文文档
+  #   zh-CN: zh-cn
+  #   en: en
+  #   en-US: en
+  aliases:
+
+# ---------- 品牌标识（标题 / Logo / favicon） ----------
+brand:
+  # 头部 Logo：
+  #   - 内置图标名（如 i-menu-book，取自 layout/_partial/icons.ejs 的符号集）
+  #   - 或图片路径（如 /images/logo.svg，将渲染为 <img>）
+  logo: i-menu-book
+  # 品牌文字（缺省使用站点 config.title）
+  text:
+  # 浏览器标签页 favicon（缺省 /images/favicon.svg）
+  favicon: /images/favicon.svg
+
+# ---------- 首页内容（缺省回退到语言包 home.*，再回退到内置默认值） ----------
+home:
+  # 首页区块：按顺序渲染，可增删 / 排序 / 插入自定义区块。
+  #   内置区块：hero（首屏横幅）/ features（特性卡片）/ versions（版本卡片）
+  #   自定义区块：type: custom + title + content（Markdown，自动渲染）
+  # 未配置时默认顺序：hero → features → versions
+  sections:
+    - hero
+    - features
+    - versions
+    # 自定义区块示例（取消注释即可启用）：
+    # - type: custom
+    #   title: 更新公告
+    #   content: |
+    #     - 2026-08：新增多语言支持
+    #     - 2026-07：v2.0 正式发布
+  # hero 顶部标签
+  hero_badge: Material Design 3
+  # hero 标题 / 副标题 / CTA 按钮文字
+  hero_title:
+  hero_subtitle:
+  hero_cta:
+  # 版本区块标题 / 副标题
+  versions_title:
+  versions_subtitle:
+  # 特性卡片列表（可自由增删；title / desc 留空时回退语言包 home.feature_N_*）
+  features:
+    - icon: i-history
+      title:
+      desc:
+    - icon: i-light-mode
+      title:
+      desc:
+    - icon: i-search
+      title:
+      desc:
+
+# 底部信息
+footer:
+  text: Cackle © 2026 · 基于 Hexo 构建

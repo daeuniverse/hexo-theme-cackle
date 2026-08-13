@@ -1,0 +1,11 @@
+<footer class="footer">
+  <%
+    // footer 文案优先从语言包取，缺失时回退到主题配置
+    var footerText = __('footer.text');
+    if (footerText.indexOf('footer.') === 0) footerText = theme.footer.text;
+  %>
+  <div class="footer__inner">
+    <span><%= footerText %></span>
+    <span class="footer__powered"><%= __('footer.powered') %> · <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a></span>
+  </div>
+</footer>

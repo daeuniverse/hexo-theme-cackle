@@ -1,0 +1,51 @@
+meta:
+  description: Cackle API Documentation
+header:
+  search_placeholder: Search docs…
+  version_switch: Switch version
+  language_switch: Switch language
+  current_version: Current version
+  latest: Latest
+  nav: Navigation
+  theme_toggle: Toggle theme
+  close: Close
+search:
+  no_results: No results found. Try a different keyword.
+home:
+  hero_badge: Material Design 3
+  hero_title: Cackle API
+  hero_subtitle: A simple, reliable API documentation library
+  hero_cta: Get Started
+  versions_title: Documentation Versions
+  versions_subtitle: Pick a version to browse its docs. Historical versions are kept forever.
+  docs_count: docs
+  feature_1_title: Multi-version support
+  feature_1_desc: Versions like v1.0 / v2.0 are maintained in parallel, with full history preserved.
+  feature_2_title: Material Design 3
+  feature_2_desc: Built on the MD3 design language, with light / dark themes.
+  feature_3_title: Full-text search
+  feature_3_desc: Client-side search right in the browser, no backend, instant results.
+doc:
+  on_this_page: On this page
+  prev: Previous
+  next: Next
+  versions: Other versions
+  old_version_banner: You are viewing an old version
+  latest_version: Latest version
+  outdated_hint: This document may be outdated. Consider using the latest version.
+  copy: Copy
+  copied: Copied
+  pager: Pagination
+toc:
+  on_this_page: On this page
+footer:
+  powered: Powered by Hexo
+  text: Cackle © 2026 · Built with Hexo
+sidebar:
+  back_home: Back to Home
+menu:
+  getting-started: Getting Started
+  authentication: Authentication
+  users: Users API
+  orders: Orders API
+  errors: Errors

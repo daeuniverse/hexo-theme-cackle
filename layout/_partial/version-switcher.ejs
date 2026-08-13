@@ -1,0 +1,61 @@
+<%
+  // 当前版本：页面所属版本，首页则取第一个版本
+  var currentVersion = page.api_version || (site.api_versions && site.api_versions.length ? site.api_versions[0].name : '');
+  var latestVersion = site.api_versions && site.api_versions.length ? site.api_versions[site.api_versions.length - 1].name : '';
+  // page 为深拷贝对象，注入属性会丢失；从 site.api_versions 查找当前文档（遍历所有语言）
+  var currentDoc = null;
+  if (site.api_versions) {
+    for (var i = 0; i < site.api_versions.length && !currentDoc; i++) {
+      var ver = site.api_versions[i];
+      var langKeys = [];
+      for (var lk in ver.langs) langKeys.push(lk);
+      if (!langKeys.length) langKeys.push('__default__');
+      for (var li = 0; li < langKeys.length && !currentDoc; li++) {
+        var ds = langKeys[li] === '__default__' ? ver.docs : ver.langs[langKeys[li]];
+        for (var j = 0; j < ds.length; j++) {
+          if (ds[j].path === page.path) { currentDoc = ds[j]; break; }
+        }
+      }
+    }
+  }
+%>
+<div class="version-switcher" id="version-switcher">
+  <button class="chip chip--dropdown" id="version-chip" type="button" aria-haspopup="menu" aria-expanded="false">
+    <svg class="icon"><use href="#i-history"/></svg>
+    <span class="chip__label"><%= currentVersion %></span>
+    <% if (currentVersion !== latestVersion && latestVersion) { %>
+      <span class="chip__badge" title="<%= __('doc.latest_version') %>: <%= latestVersion %>"><%= latestVersion %></span>
+    <% } %>
+    <svg class="icon chip__arrow"><use href="#i-arrow-drop-down"/></svg>
+  </button>
+  <div class="menu menu--versions" id="version-menu" role="menu" hidden>
+    <div class="menu__label"><%= __('header.version_switch') %></div>
+    <% site.api_versions.forEach(function (v) { %>
+      <%
+        // 优先跳转到当前文档在目标版本中的对应页，否则跳到该版本首页
+        var link = null;
+        if (currentDoc && currentDoc.other_versions) {
+          currentDoc.other_versions.forEach(function (o) { if (o.name === v.name) link = o.doc; });
+        }
+        if (!link && v.name === currentVersion) link = currentDoc || page;
+        if (!link) {
+          // 回退：优先跳转到目标版本「同一语言」的首篇文档，保持语言一致
+          var curLang = (currentDoc && currentDoc.lang)
+            ? currentDoc.lang
+            : (page.lang || (site.api_languages && site.api_languages.length ? site.api_languages[0].path : ''));
+          var sameLangDocs = (v.langs && v.langs[curLang]) ? v.langs[curLang] : null;
+          if (sameLangDocs && sameLangDocs.length) link = sameLangDocs[0];
+          else link = v.docs[0];
+        }
+      %>
+      <a class="menu__item <%= v.name === currentVersion ? 'is-selected' : '' %>"
+         href="<%- url_for(link.path) %>" role="menuitem">
+        <span class="menu__item-title"><%= v.name %></span>
+        <% if (v.name === latestVersion) { %>
+          <span class="tag tag--primary"><%= __('header.latest') %></span>
+        <% } %>
+        <span class="menu__item-meta"><%= v.docs.length %> <%= __('home.docs_count') %></span>
+      </a>
+    <% }) %>
+  </div>
+</div>

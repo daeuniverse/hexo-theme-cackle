@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<%
+  // 页面语言优先取 page.lang（文档 front-matter 声明，与主题语言包文件名对应），
+  // 否则回退 config.language（可能是数组，取第一个）
+  var langAttr = page.lang || (Array.isArray(config.language) ? config.language[0] : (config.language || 'en'));
+%>
+<html lang="<%= langAttr %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= page.title ? (page.title + ' · ' + config.title) : config.title %></title>
+  <meta name="description" content="<%= page.description || config.description %>">
+  <meta name="theme-color" content="#6750a4">
+  <link rel="icon" href="<%- url_for(theme.brand && theme.brand.favicon || '/images/favicon.svg') %>">
+  <link rel="preload" as="style" href="<%- url_for('/css/tokens.css') %>">
+  <link rel="stylesheet" href="<%- url_for('/css/tokens.css') %>">
+  <link rel="stylesheet" href="<%- url_for('/css/base.css') %>">
+  <link rel="stylesheet" href="<%- url_for('/css/components.css') %>">
+  <link rel="stylesheet" href="<%- url_for('/css/highlight.css') %>">
+  <script>
+    // 供前端 JS 使用的当前语言翻译（按需补充）
+    window.CACKLE_I18N = {
+      lang: "<%= langAttr %>",
+      copy: "<%= __('doc.copy') %>",
+      copied: "<%= __('doc.copied') %>"
+    };
+  </script>
+  <script>
+    // 主题初始化（防闪烁）：优先 localStorage，其次系统偏好
+    (function () {
+      try {
+        var t = localStorage.getItem('cackle-theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>

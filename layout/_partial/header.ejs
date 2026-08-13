@@ -1,0 +1,50 @@
+<%
+  // 品牌 Logo：图片路径渲染 <img>，其余视为内置图标名渲染 <svg><use>
+  var brandLogo = theme.brand && theme.brand.logo || 'i-menu-book';
+  var isImgLogo = /^(https?:)?\/|\.(svg|png|jpe?g|gif|webp|ico)(\?|$)/i.test(brandLogo);
+  var brandText = (theme.brand && theme.brand.text) || config.title;
+%>
+<header class="app-bar">
+  <div class="app-bar__inner">
+    <button class="icon-btn app-bar__menu" id="nav-toggle" type="button" aria-label="<%= __('header.nav') %>" aria-controls="drawer">
+      <svg class="icon"><use href="#i-menu"/></svg>
+    </button>
+    <a class="app-bar__brand" href="<%- url_for('/') %>" aria-label="<%= brandText %>">
+      <% if (isImgLogo) { %>
+        <img class="app-bar__brand-logo" src="<%- url_for(brandLogo) %>" alt="">
+      <% } else { %>
+        <svg class="icon app-bar__brand-icon"><use href="#<%= brandLogo %>"/></svg>
+      <% } %>
+      <span class="app-bar__brand-text"><%= brandText %></span>
+    </a>
+    <div class="app-bar__search">
+      <svg class="icon app-bar__search-icon"><use href="#i-search"/></svg>
+      <input class="app-bar__search-input" id="search-input" type="search"
+             placeholder="<%= __('header.search_placeholder') %>" autocomplete="off" aria-label="<%= __('header.search_placeholder') %>">
+    </div>
+    <div class="app-bar__actions">
+      <%- partial('_partial/language-switcher') %>
+      <%- partial('_partial/version-switcher') %>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="<%= __('header.theme_toggle') %>">
+        <svg class="icon icon--light"><use href="#i-light-mode"/></svg>
+        <svg class="icon icon--dark"><use href="#i-dark-mode"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="search-layer" id="search-layer" hidden>
+  <div class="search-layer__scrim" id="search-scrim"></div>
+  <div class="search-layer__panel" role="dialog" aria-label="<%= __('header.search_placeholder') %>">
+    <div class="search-layer__input-row">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input class="search-layer__input" id="search-layer-input" type="search"
+             placeholder="<%= __('header.search_placeholder') %>" autocomplete="off">
+      <button class="icon-btn" id="search-close" type="button" aria-label="<%= __('header.close') %>">
+        <svg class="icon"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <ul class="search-layer__results" id="search-results" role="listbox"></ul>
+    <div class="search-layer__empty" id="search-empty" hidden><%= __('search.no_results') %></div>
+  </div>
+</div>

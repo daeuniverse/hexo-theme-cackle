@@ -1,0 +1,65 @@
+<%
+  // 语言切换器：右上角 chip + 下拉菜单
+  // 当前语言从 site.api_versions 中匹配当前页面（page 为深拷贝，注入属性会丢失）
+  var apiLangs = site.api_languages || [];
+  var currentLang = '';
+  var currentDoc = null;
+  if (site.api_versions) {
+    for (var i = 0; i < site.api_versions.length && !currentDoc; i++) {
+      var ver = site.api_versions[i];
+      for (var lp in ver.langs) {
+        var ds = ver.langs[lp] || [];
+        for (var j = 0; j < ds.length; j++) {
+          if (ds[j].path === page.path) {
+            currentDoc = ds[j];
+            currentLang = lp;
+            break;
+          }
+        }
+        if (currentDoc) break;
+      }
+    }
+  }
+  // 非文档页（如首页）回退：page.lang 或第一个语言
+  if (!currentLang) {
+    currentLang = page.lang || (apiLangs.length ? apiLangs[0].path : '');
+  }
+  var currentLangCfg = null;
+  apiLangs.forEach(function (l) { if (l.path === currentLang) currentLangCfg = l; });
+%>
+<div class="lang-switcher" id="lang-switcher">
+  <button class="chip chip--dropdown" id="lang-chip" type="button" aria-haspopup="menu" aria-expanded="false">
+    <svg class="icon"><use href="#i-language"/></svg>
+    <span class="chip__label"><%= currentLangCfg ? currentLangCfg.display_as : currentLang %></span>
+    <svg class="icon chip__arrow"><use href="#i-arrow-drop-down"/></svg>
+  </button>
+  <div class="menu menu--langs" id="lang-menu" role="menu" hidden>
+    <div class="menu__label"><%= __('header.language_switch') %></div>
+    <% apiLangs.forEach(function (l) { %>
+      <%
+        // 优先跳转到当前文档在目标语言中的对应页；
+        // 无对应文档或非文档页（首页）时，跳到该语言最新版本的首篇文档
+        var link = null;
+        if (currentDoc && currentDoc.other_langs) {
+          currentDoc.other_langs.forEach(function (o) { if (o.path === l.path) link = o.doc; });
+        }
+        if (!link && currentDoc && l.path === currentLang) link = currentDoc;
+        if (!link && site.api_versions && site.api_versions.length) {
+          var last = site.api_versions[site.api_versions.length - 1];
+          var ldocs = last.langs && last.langs[l.path] ? last.langs[l.path] : (l.is_default ? last.docs : null);
+          if (ldocs && ldocs.length) link = ldocs[0];
+        }
+        if (!link && site.api_versions && site.api_versions.length) {
+          var fdocs = site.api_versions[0].langs && site.api_versions[0].langs[l.path]
+            ? site.api_versions[0].langs[l.path] : null;
+          if (fdocs && fdocs.length) link = fdocs[0];
+        }
+      %>
+      <a class="menu__item <%= l.path === currentLang ? 'is-selected' : '' %>"
+         href="<%= link ? url_for(link.path) : '#' %>" role="menuitem">
+        <span class="menu__item-title"><%= l.display_as %></span>
+        <span class="menu__item-meta"><%= l.lang %></span>
+      </a>
+    <% }) %>
+  </div>
+</div>

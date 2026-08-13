@@ -1,0 +1,112 @@
+/* ============================================================
+   cackle theme · 代码高亮（Hexo 内置高亮器）
+   ============================================================ */
+
+.highlight {
+  position: relative;
+  background: var(--md-code-bg);
+  color: var(--md-code-fg);
+  border-radius: var(--md-shape-medium);
+  padding: 16px 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.highlight table {
+  margin: 0;
+  border: none;
+  width: 100%;
+}
+
+.highlight tr { background: transparent !important; }
+
+.highlight .gutter {
+  border: none;
+  padding: 0;
+  user-select: none;
+  vertical-align: top;
+}
+
+.highlight .gutter pre {
+  padding: 0 12px;
+  text-align: right;
+  color: var(--md-code-gutter);
+  background: transparent;
+}
+
+.highlight .code { border: none; padding: 0; }
+
+.highlight .code pre {
+  padding: 0 16px;
+  background: transparent;
+  overflow: visible;
+}
+
+.highlight .line {
+  display: block;
+  min-height: 1.65em;
+  border-radius: 2px;
+  transition: background var(--md-motion-1);
+}
+
+.highlight .line:hover { background: var(--md-code-line-hover); }
+
+.highlight pre {
+  margin: 0;
+  font-family: var(--md-font-mono);
+  white-space: pre;
+  word-break: normal;
+}
+
+.highlight figcaption {
+  padding: 0 16px 8px;
+  font-size: 12px;
+  color: var(--md-code-gutter);
+  border-bottom: 1px solid var(--md-outline-variant);
+  margin-bottom: 8px;
+}
+
+/* ---------- 语法着色（hljs 类名） ---------- */
+.highlight .comment,
+.highlight .quote { color: var(--md-code-comment); font-style: italic; }
+
+.highlight .keyword,
+.highlight .selector-tag,
+.highlight .literal { color: var(--md-code-keyword); font-weight: 600; }
+
+.highlight .string,
+.highlight .regexp,
+.highlight .attribute-value { color: var(--md-code-string); }
+
+.highlight .number,
+.highlight .symbol,
+.highlight .bullet { color: var(--md-code-number); }
+
+.highlight .title,
+.highlight .function,
+.highlight .name,
+.highlight .built_in { color: var(--md-code-function); }
+
+.highlight .attr,
+.highlight .variable,
+.highlight .template-variable { color: var(--md-code-attr); }
+
+.highlight .tag,
+.highlight .selector-class,
+.highlight .selector-id { color: var(--md-code-tag); }
+
+.highlight .meta,
+.highlight .section { color: var(--md-code-meta); }
+
+.highlight .operator,
+.highlight .punctuation { color: var(--md-code-fg); opacity: 0.75; }
+
+.highlight .type,
+.highlight .params { color: var(--md-code-fg); }
+
+.highlight .emphasis { font-style: italic; }
+.highlight .strong { font-weight: 700; }
+
+/* 内联代码在行内保持正常尺寸 */
+.highlight code { background: transparent; padding: 0; color: inherit; font-size: inherit; }

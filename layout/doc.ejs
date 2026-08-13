@@ -1,0 +1,101 @@
+<%- partial('_partial/head') %>
+<body class="page-doc">
+  <%- partial('_partial/icons') %>
+  <%- partial('_partial/header') %>
+  <%- partial('_partial/sidebar') %>
+
+  <main class="doc-layout">
+    <article class="article doc">
+      <%
+        // 注意：page 对象是每次生成时深拷贝的，注入到 page 的属性会丢失。
+        // 因此从 site.api_versions（固定对象）中按 path 查找当前文档元数据。
+        // 需遍历所有语言（默认语言在 v.docs，其他语言在 v.langs[path]）。
+        var docMeta = null;
+        if (site.api_versions) {
+          for (var vi = 0; vi < site.api_versions.length && !docMeta; vi++) {
+            var ver = site.api_versions[vi];
+            var langKeys = [];
+            for (var lk in ver.langs) langKeys.push(lk);
+            if (!langKeys.length) langKeys.push('__default__');
+            for (var li = 0; li < langKeys.length && !docMeta; li++) {
+              var vDocs = langKeys[li] === '__default__' ? ver.docs : ver.langs[langKeys[li]];
+              for (var di = 0; di < vDocs.length; di++) {
+                if (vDocs[di].path === page.path) { docMeta = vDocs[di]; break; }
+              }
+            }
+          }
+        }
+        var latestVersion = site.api_versions && site.api_versions.length ? site.api_versions[site.api_versions.length - 1].name : '';
+        var latestDoc = null;
+        if (docMeta && docMeta.other_versions) {
+          docMeta.other_versions.forEach(function (o) { if (o.name === latestVersion) latestDoc = o.doc; });
+        }
+      %>
+      <% if (page.api_version && latestVersion && page.api_version !== latestVersion) { %>
+        <div class="banner banner--tonal" role="note">
+          <svg class="icon"><use href="#i-history"/></svg>
+          <div class="banner__body">
+            <strong><%= __('doc.old_version_banner') %>：<%= page.api_version %></strong>
+            <span><%= __('doc.outdated_hint') %></span>
+            <% if (latestDoc) { %>
+              <a class="banner__link" href="<%- url_for(latestDoc.path) %>">
+                <%= __('doc.latest_version') %>：<%= latestVersion %>
+                <svg class="icon"><use href="#i-chevron-right"/></svg>
+              </a>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+
+      <h1 class="article__title"><%= page.title %></h1>
+      <div class="article__content md">
+        <%- page.content %>
+      </div>
+
+      <% if (docMeta && docMeta.other_versions && docMeta.other_versions.length) { %>
+        <section class="versions-card">
+          <div class="versions-card__title"><%= __('doc.versions') %></div>
+          <div class="versions-card__list">
+            <% docMeta.other_versions.forEach(function (o) { %>
+              <a class="chip chip--tonal" href="<%- url_for(o.doc.path) %>">
+                <svg class="icon"><use href="#i-history"/></svg>
+                <span><%= o.name %></span>
+              </a>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
+
+      <nav class="pager" aria-label="<%= __('doc.pager') %>">
+        <% if (docMeta && docMeta.previous) { %>
+          <a class="pager__item" href="<%- url_for(docMeta.previous.path) %>">
+            <span class="pager__dir"><%= __('doc.prev') %></span>
+            <span class="pager__title"><%= docMeta.previous.title %></span>
+          </a>
+        <% } else { %>
+          <span class="pager__item is-disabled"></span>
+        <% } %>
+        <% if (docMeta && docMeta.next) { %>
+          <a class="pager__item pager__item--next" href="<%- url_for(docMeta.next.path) %>">
+            <span class="pager__dir"><%= __('doc.next') %></span>
+            <span class="pager__title"><%= docMeta.next.title %></span>
+          </a>
+        <% } else { %>
+          <span class="pager__item is-disabled"></span>
+        <% } %>
+      </nav>
+    </article>
+
+    <aside class="toc" id="toc" aria-label="<%= __('doc.on_this_page') %>">
+      <div class="toc__title"><%= __('doc.on_this_page') %></div>
+      <nav class="toc__nav" id="toc-nav"></nav>
+    </aside>
+  </main>
+
+  <%- partial('_partial/footer') %>
+  <script src="<%- url_for('/js/main.js') %>"></script>
+  <% if (theme.search) { %>
+  <script src="<%- url_for('/js/search.js') %>"></script>
+  <% } %>
+</body>
+</html>

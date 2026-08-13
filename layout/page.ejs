@@ -1,0 +1,19 @@
+<%- partial('_partial/head') %>
+<body class="page-plain">
+  <%- partial('_partial/icons') %>
+  <%- partial('_partial/header') %>
+
+  <main class="plain">
+    <article class="article md">
+      <h1 class="article__title"><%= page.title %></h1>
+      <%- page.content %>
+    </article>
+  </main>
+
+  <%- partial('_partial/footer') %>
+  <script src="<%- url_for('/js/main.js') %>"></script>
+  <% if (theme.search) { %>
+  <script src="<%- url_for('/js/search.js') %>"></script>
+  <% } %>
+</body>
+</html>

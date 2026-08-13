@@ -1,0 +1,180 @@
+<%
+  // 首页文案优先级：主题配置 home.* > 语言包 home.* > 内置默认值
+  function pick(cfgVal, i18nKey, fallback) {
+    if (cfgVal) return cfgVal;
+    var t = __(i18nKey);
+    return (t && t !== i18nKey) ? t : (fallback || '');
+  }
+  var heroBadge = pick(theme.home && theme.home.hero_badge, 'home.hero_badge', 'Material Design 3');
+  var heroTitle = pick(theme.home && theme.home.hero_title, 'home.hero_title', 'Cackle API');
+  var heroSubtitle = pick(theme.home && theme.home.hero_subtitle, 'home.hero_subtitle', '');
+  var heroCta = pick(theme.home && theme.home.hero_cta, 'home.hero_cta', 'Get Started');
+  var versionsTitle = pick(theme.home && theme.home.versions_title, 'home.versions_title', 'Versions');
+  var versionsSubtitle = pick(theme.home && theme.home.versions_subtitle, 'home.versions_subtitle', '');
+  var features = (theme.home && theme.home.features && theme.home.features.length)
+    ? theme.home.features
+    : [{ icon: 'i-history' }, { icon: 'i-light-mode' }, { icon: 'i-search' }];
+%>
+<%- partial('_partial/head') %>
+<body class="page-home">
+  <%- partial('_partial/icons') %>
+  <%- partial('_partial/header') %>
+
+  <%
+    // 首页区块按 home.sections 配置顺序渲染（scripts/home-sections.js 注入）；
+    // 未配置时默认 hero → features → versions。
+    var sections = site.api_home_sections
+      || [{ type: 'hero' }, { type: 'features' }, { type: 'versions' }];
+    var hasVersions = sections.some(function (s) { return s.type === 'versions'; });
+  %>
+
+  <main class="home">
+    <% sections.forEach(function (s) { %>
+
+      <% if (s.type === 'hero') { %>
+      <section class="hero">
+        <div class="hero__inner">
+          <span class="tag tag--primary hero__tag"><%= heroBadge %></span>
+          <h1 class="hero__title"><%= heroTitle %></h1>
+          <p class="hero__subtitle"><%= heroSubtitle %></p>
+          <div class="hero__actions">
+            <% if (site.api_versions && site.api_versions.length) { %>
+              <a class="btn btn--filled" href="<%- url_for(site.api_versions[site.api_versions.length - 1].docs[0].path) %>">
+                <%= heroCta %> · <%= site.api_versions[site.api_versions.length - 1].name %>
+                <svg class="icon"><use href="#i-chevron-right"/></svg>
+              </a>
+            <% } %>
+            <% if (hasVersions) { %>
+              <a class="btn btn--tonal" href="#versions"><%= versionsTitle %></a>
+            <% } %>
+          </div>
+        </div>
+      </section>
+      <% } %>
+
+      <% if (s.type === 'features') { %>
+      <section class="features">
+        <div class="features__grid">
+          <% features.forEach(function (f, i) { %>
+            <div class="card card--filled">
+              <span class="card__icon">
+                <svg class="icon"><use href="#<%= f.icon || 'i-description' %>"/></svg>
+              </span>
+              <h3><%= pick(f.title, 'home.feature_' + (i + 1) + '_title', '') %></h3>
+              <p><%= pick(f.desc, 'home.feature_' + (i + 1) + '_desc', '') %></p>
+            </div>
+          <% }) %>
+        </div>
+      </section>
+      <% } %>
+
+      <% if (s.type === 'versions') { %>
+      <section class="versions" id="versions">
+        <h2 class="versions__title"><%= versionsTitle %></h2>
+        <p class="versions__subtitle"><%= versionsSubtitle %></p>
+        <div class="versions__grid">
+          <% site.api_versions.slice().reverse().forEach(function (v) { %>
+            <a class="card versions-card--link" href="<%- url_for(v.docs[0].path) %>">
+              <div class="card__head">
+                <span class="card__version"><%= v.name %></span>
+                <% if (v.name === site.api_versions[site.api_versions.length - 1].name) { %>
+                  <span class="tag tag--primary"><%= __('header.latest') %></span>
+                <% } %>
+              </div>
+              <p class="card__meta"><%= v.docs.length %> <%= __('home.docs_count') %></p>
+              <ul class="card__docs">
+                <% v.docs.forEach(function (d) { %>
+                  <li><%= d.title %></li>
+                <% }) %>
+              </ul>
+              <span class="card__cta"><%= heroCta %>
+                <svg class="icon"><use href="#i-chevron-right"/></svg>
+              </span>
+            </a>
+          <% }) %>
+        </div>
+      </section>
+      <% } %>
+
+      <% if (s.type === 'custom') { %>
+      <section class="custom-section">
+        <% if (s.title) { %>
+          <h2 class="custom-section__title"><%= s.title %></h2>
+        <% } %>
+        <div class="custom-section__content md"><%- s.content_html || '' %></div>
+      </section>
+      <% } %>
+
+    <% }) %>
+  </main>
+
+  <%- partial('_partial/footer') %>
+  <script src="<%- url_for('/js/main.js') %>"></script>
+  <% if (theme.search) { %>
+  <script src="<%- url_for('/js/search.js') %>"></script>
+  <% } %>
+  <%
+    // 语言协商兜底数据：lang path → 最新版本该语言首篇文档的 URL
+    // （与 scripts/lang-redirect.js 的服务端中间件逻辑对应）
+    var langFallback = {};
+    if (site.api_versions && site.api_languages) {
+      site.api_languages.forEach(function (l) {
+        for (var fi = site.api_versions.length - 1; fi >= 0; fi--) {
+          var fv = site.api_versions[fi];
+          var fds = (fv.langs && fv.langs[l.path]) || [];
+          if (fds.length) { langFallback[l.path] = url_for(fds[0].path); break; }
+        }
+      });
+    }
+    // 协商配置（theme.language_negotiation），与 scripts/lang-redirect.js 一致：
+    //   enabled（缺省 true）/ fallback（缺省 en）/ aliases（浏览器标签 → 语言 path）
+    var negCfg = theme.language_negotiation || {};
+    var negAliases = {};
+    var negFallback = 'en';
+    if (negCfg.fallback) negFallback = String(negCfg.fallback);
+    if (negCfg.aliases && typeof negCfg.aliases === 'object') {
+      Object.keys(negCfg.aliases).forEach(function (k) {
+        if (!negCfg.aliases[k]) return;
+        negAliases[String(k).toLowerCase()] = String(negCfg.aliases[k]);
+      });
+    }
+  %>
+  <script>
+    // 语言协商兜底：纯静态部署（无 server 中间件）时，按浏览器界面语言自动跳转
+    (function () {
+      // 仅首页入口执行；非首页页面由服务端 Accept-Language 中间件处理
+      var p = window.location.pathname.replace(/\/+$/, '');
+      if (p && p !== '/index.html') return;
+      var langs = <%- JSON.stringify(site.api_languages || []) %>;
+      var fallback = <%- JSON.stringify(langFallback) %>;
+      var negCfg = <%- JSON.stringify({ aliases: negAliases, fallback: negFallback, enabled: negCfg.enabled !== false }) %>;
+      if (!langs.length || !negCfg.enabled) return;
+      var nav = (navigator.language || navigator.userLanguage || '').toLowerCase();
+      if (!nav) return;
+      // 与 scripts/lang-redirect.js 一致的规则：aliases 映射 > 完整 > 主语言前缀 > fallback 兜底
+      var dash = nav;
+      var underscore = nav.replace(/-/g, '_');
+      var main = nav.split(/[-_]/)[0];
+      var matched = null;
+      var aliasPath = negCfg.aliases[dash] || negCfg.aliases[underscore];
+      for (var i = 0; i < langs.length && !matched; i++) {
+        if (aliasPath && langs[i].path === aliasPath) matched = langs[i];
+      }
+      for (var i = 0; i < langs.length && !matched; i++) {
+        if (langs[i].lang.toLowerCase() === underscore || langs[i].path === dash) matched = langs[i];
+      }
+      for (var i = 0; i < langs.length && !matched; i++) {
+        if (langs[i].lang.toLowerCase().indexOf(main) === 0 || langs[i].path === main) matched = langs[i];
+      }
+      if (!matched) {
+        for (var i = 0; i < langs.length && !matched; i++) {
+          if (langs[i].path === negCfg.fallback) matched = langs[i];
+        }
+      }
+      if (!matched || matched.is_default) return; // 匹配到默认语言（首页即该语言）不跳转
+      var target = fallback[matched.path];
+      if (target) window.location.replace(target);
+    })();
+  </script>
+</body>
+</html>
