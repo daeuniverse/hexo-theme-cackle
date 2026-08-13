@@ -14,6 +14,9 @@ languages** at the same time.
   side; a version switcher in the header, "latest" badge on the homepage.
 - **Multi-language** — any number of languages (e.g. `zh-cn`, `en`); a language
   switcher in the header; every doc is localized independently.
+- **Custom languages** — add languages the theme doesn't ship (e.g. `zh-tw`)
+  by dropping a language pack into `<site>/languages/`; site packs also override
+  built-in packs.
 - **Automatic language negotiation** — based on the visitor's
   `Accept-Language` header, `/` redirects to the best matching language;
   the matching rules, fallback language and explicit aliases are all
@@ -22,7 +25,15 @@ languages** at the same time.
   list of sections (`home.sections`), including arbitrary custom sections with
   Markdown content.
 - **Client-side full-text search** — no backend, instant results, covers all
-  versions and languages.
+  versions and languages; a mobile search button opens the search layer on
+  small screens.
+- **Mermaid diagrams** — code blocks tagged `mermaid` render as diagrams using
+  the active light/dark theme and repaint automatically when the theme changes;
+  the CDN is configurable (`mermaid_cdn`).
+- **Subdirectory deployment** — all asset and search-index URLs derive from
+  Hexo's `root`, so the site works out of the box under `/docs/` or any subpath.
+- **Accessibility** — focus-trapped search dialog with focus restore,
+  `aria-modal`, `prefers-reduced-motion` support and forced `color-scheme`.
 - **Customizable branding** — logo, title and favicon are configurable.
 
 ## Requirements
@@ -83,7 +94,7 @@ Rules:
 - Every language (including the default one) lives in its own subdirectory
   named after the language `path`; URLs carry the language prefix, e.g.
   `/v2.0/zh-cn/getting-started/`.
-- Each document's front-matter must declare its language:
+- Each document's front-matter should declare its language:
 
   ```yaml
   ---
@@ -94,6 +105,11 @@ Rules:
 
   The `lang` value must match a language-pack filename in
   `themes/cackle/languages/` (e.g. `en`, `zh-cn`).
+
+  > The directory name is authoritative: a document living under
+  > `<version>/<language>/` is always treated as that language, so the
+  > front-matter `lang` is optional (it is ignored when it disagrees with the
+  > directory).
 
 ## Configuration
 
@@ -166,10 +182,22 @@ home:
 ```yaml
 search: true               # enable client-side search
 code_block_line_number: true
-toc_max_depth: 3           # max heading depth in the on-page TOC
+toc_max_depth: 3           # max heading depth in the on-page TOC (h2–h4)
+mermaid_cdn: https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js
 footer:
   text: My API © 2026
 ```
+
+- `toc_max_depth` controls how deep the on-page table of contents goes
+  (default `3` → `h2`/`h3`; set `4` to include `h4`). It is consumed
+  client-side via `window.CACKLE_CFG`.
+- `mermaid_cdn` is the URL of the Mermaid library loaded on pages that contain
+  mermaid diagrams. Set it to an empty string to skip loading Mermaid
+  altogether.
+- `meta.description` in a language pack is used as the page description
+  fallback when neither the document nor the site defines one.
+- `config.root` (Hexo site config) is respected by all asset URLs and the
+  search index, enabling subdirectory deployment (e.g. `root: /docs/`).
 
 ## Multi-language
 
@@ -227,6 +255,62 @@ rules are applied client-side by an inline script on the home page, using
 UI strings live in `themes/cackle/languages/<lang>.yml` (one file per
 language). Add a new file for every language registered in `languages.yaml`.
 
+### Custom languages via `<site>/languages/`
+
+To add a language the theme doesn't ship (e.g. Traditional Chinese, `zh-tw`),
+drop a language pack into the **site root's** `languages/` folder:
+
+```
+<site>/
+├── _config.yml
+├── languages/
+│   └── zh-tw.yml          # your custom language pack
+└── source/
+    ├── languages.yaml     # (optional) register language metadata
+    ├── v1.0/zh-tw/…       # docs for the new language
+    └── v2.0/zh-tw/…
+```
+
+The pack filename defines the language `path` (URL prefix & doc directory).
+You may attach metadata under a reserved `cackle_lang` key:
+
+```yaml
+# <site>/languages/zh-tw.yml
+cackle_lang:
+  lang: zh_TW            # BCP-47 / locale code, used by language negotiation
+  path: zh-tw            # URL prefix & doc dir (defaults to the filename)
+  display_as: 繁體中文     # shown in the language switcher (defaults to path)
+
+# UI strings — for a brand-new language they may be partial; missing keys fall
+# back to the default language
+header:
+  search_placeholder: 搜尋文件…
+  version_switch: 切換版本
+```
+
+Behavior:
+
+- **Same filename ⇒ user wins.** If you provide a pack whose name matches a
+  built-in language (e.g. `languages/en.yml`), your file **replaces** the
+  built-in pack entirely — there is no per-key merging, your custom config takes
+  priority over the theme's. Provide a complete pack in that case (copy the
+  built-in file from `themes/cackle/languages/` as a starting point).
+- A pack whose name is **not** shipped registers a brand-new language. As long
+  as a doc directory `<version>/<language-path>/` exists, the language appears
+  automatically in the language switcher, the search index and the
+  `Accept-Language` negotiation — no need to touch `source/languages.yaml`.
+- If `source/languages.yaml` also lists the language, its entry takes
+  precedence for ordering / `DisplayAs` / BCP-47 code; otherwise auto-registered
+  languages are appended as non-default languages.
+- JSON packs (`languages/zh-tw.json`) are supported as well.
+- Like other site files, the folder must be watched by your deployment
+  workflow; a `hexo clean` is recommended after adding packs.
+
+> The theme's built-in packs live in `themes/cackle/languages/`. The site
+> folder is loaded by the theme scripts
+> (`scripts/languages.js` + `scripts/lib/site-languages.js`) and merged into
+> the theme's i18n at generation time.
+
 ## Theme structure
 
 ```
@@ -240,13 +324,16 @@ themes/cackle/
 ├── scripts/
 │   ├── home-sections.js      # parses home.sections → api_home_sections
 │   ├── lang-redirect.js      # Accept-Language negotiation middleware
+│   ├── languages.js          # injects <site>/languages/ packs into theme i18n
 │   ├── versions.js           # version & language grouping → api_versions
-│   └── generator.js          # emits search-index.json
+│   ├── generator.js          # emits search-index.json (all versions & languages, strips Markdown/HTML)
+│   └── lib/
+│       └── site-languages.js # shared helpers for custom site languages
 ├── _config.yml               # also holds the language_negotiation settings
 ├── languages/                # language packs (UI strings)
 └── source/
     ├── css/                  # base, tokens, components, highlight
-    ├── js/                   # main.js (UI), search.js (client search)
+    ├── js/                   # main.js (UI), search.js (client search, reads CACKLE_CFG)
     └── images/
 ```
 

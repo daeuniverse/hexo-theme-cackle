@@ -302,6 +302,8 @@
 
 .app-bar__menu { display: none; }
 
+.app-bar__search-btn { display: none; }
+
 .app-bar__brand {
   display: inline-flex;
   align-items: center;
@@ -617,6 +619,7 @@
 }
 
 .toc__link--h3 { padding-left: 24px; }
+.toc__link--h4 { padding-left: 36px; }
 
 /* ---------- 历史版本提示横幅 ---------- */
 .banner {
@@ -836,11 +839,16 @@ pre:hover .code-copy, .code-copy:focus-visible { opacity: 1; }
 .footer__inner {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 20px 40px 20px calc(var(--md-drawer-width) + 40px);
+  padding: 20px 40px;
   display: flex;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+/* 仅文档页（带抽屉）做左侧留白，首页 / 普通页保持居中 */
+.page-doc .footer__inner {
+  padding-left: calc(var(--md-drawer-width) + 40px);
 }
 
 .footer__powered a { color: var(--md-on-surface-variant); }
@@ -878,8 +886,10 @@ pre:hover .code-copy, .code-copy:focus-visible { opacity: 1; }
   }
 
   .footer__inner { padding-left: 20px; padding-right: 20px; }
+  .page-doc .footer__inner { padding-left: 20px; }
 
   .app-bar__menu { display: inline-flex; }
+  .app-bar__search-btn { display: inline-flex; }
 
   .app-bar__search { display: none; }
 
@@ -892,4 +902,14 @@ pre:hover .code-copy, .code-copy:focus-visible { opacity: 1; }
   .app-bar__brand-text { display: none; }
   .versions__grid { grid-template-columns: 1fr; }
   .article__title { font-size: 28px; }
+}
+
+/* ---------- 减少动效偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

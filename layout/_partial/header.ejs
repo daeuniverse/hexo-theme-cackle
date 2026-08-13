@@ -17,6 +17,9 @@
       <% } %>
       <span class="app-bar__brand-text"><%= brandText %></span>
     </a>
+    <button class="icon-btn app-bar__search-btn" id="search-open-btn" type="button" aria-label="<%= __('header.search_placeholder') %>">
+      <svg class="icon"><use href="#i-search"/></svg>
+    </button>
     <div class="app-bar__search">
       <svg class="icon app-bar__search-icon"><use href="#i-search"/></svg>
       <input class="app-bar__search-input" id="search-input" type="search"
@@ -35,7 +38,7 @@
 
 <div class="search-layer" id="search-layer" hidden>
   <div class="search-layer__scrim" id="search-scrim"></div>
-  <div class="search-layer__panel" role="dialog" aria-label="<%= __('header.search_placeholder') %>">
+  <div class="search-layer__panel" role="dialog" aria-modal="true" aria-label="<%= __('header.search_placeholder') %>">
     <div class="search-layer__input-row">
       <svg class="icon"><use href="#i-search"/></svg>
       <input class="search-layer__input" id="search-layer-input" type="search"

@@ -9,7 +9,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= page.title ? (page.title + ' · ' + config.title) : config.title %></title>
-  <meta name="description" content="<%= page.description || config.description %>">
+  <%
+    var metaDesc = page.description || config.description;
+    var metaPack = __('meta.description');
+    if (typeof metaPack === 'string' && metaPack !== 'meta.description') metaDesc = metaDesc || metaPack;
+  %>
+  <meta name="description" content="<%= metaDesc %>">
   <meta name="theme-color" content="#6750a4">
   <link rel="icon" href="<%- url_for(theme.brand && theme.brand.favicon || '/images/favicon.svg') %>">
   <link rel="preload" as="style" href="<%- url_for('/css/tokens.css') %>">
@@ -26,6 +31,14 @@
     };
   </script>
   <script>
+    // 供前端 JS 使用的站点 / 主题配置
+    window.CACKLE_CFG = {
+      root: "<%- config.root %>",
+      toc_max_depth: <%- (theme.toc_max_depth || 3) %>,
+      mermaid_cdn: "<%- theme.mermaid_cdn || '' %>"
+    };
+  </script>
+  <script>
     // 主题初始化（防闪烁）：优先 localStorage，其次系统偏好
     (function () {
       try {
@@ -34,8 +47,10 @@
           t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.style.colorScheme = t === 'dark' ? 'dark' : 'light';
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.style.colorScheme = 'light';
       }
     })();
   </script>

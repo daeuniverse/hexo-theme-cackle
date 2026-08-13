@@ -16,7 +16,8 @@
             var ver = site.api_versions[vi];
             var langKeys = [];
             for (var lk in ver.langs) langKeys.push(lk);
-            if (!langKeys.length) langKeys.push('__default__');
+            // 默认语言文档在 v.docs（v.langs 只含非默认语言），必须一并扫描
+            if (ver.docs && ver.docs.length) langKeys.push('__default__');
             for (var li = 0; li < langKeys.length && !docMeta; li++) {
               var vDocs = langKeys[li] === '__default__' ? ver.docs : ver.langs[langKeys[li]];
               for (var di = 0; di < vDocs.length; di++) {

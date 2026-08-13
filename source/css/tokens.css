@@ -4,6 +4,8 @@
    ============================================================ */
 
 :root {
+  color-scheme: light;
+
   /* ---------- 形状 ---------- */
   --md-shape-extra-small: 4px;
   --md-shape-small: 8px;
@@ -107,6 +109,8 @@
 
 /* ========== 色彩 · 深色 ========== */
 [data-theme="dark"] {
+  color-scheme: dark;
+
   --md-primary: #d0bcff;
   --md-on-primary: #381e72;
   --md-primary-container: #4f378b;

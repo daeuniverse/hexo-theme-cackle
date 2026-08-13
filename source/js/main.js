@@ -15,7 +15,9 @@
     btn.addEventListener('click', function () {
       var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
+      document.documentElement.style.colorScheme = next;
       try { localStorage.setItem('cackle-theme', next); } catch (e) { /* ignore */ }
+      document.dispatchEvent(new CustomEvent('cackle:themechange', { detail: next }));
     });
   })();
 
@@ -182,30 +184,51 @@
     }
     var figures = $$('figure.highlight[data-language="mermaid"]');
     if (!figures.length) return;
-    var script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js';
-    script.onload = function () {
+
+    var cfg = window.CACKLE_CFG || {};
+    var recorded = [];
+    figures.forEach(function (fig) {
+      var source = mermaidSource(fig);
+      if (!source) return;
+      var holder = document.createElement('div');
+      holder.className = 'mermaid';
+      fig.parentElement.insertBefore(holder, fig);
+      fig.style.display = 'none';
+      recorded.push({ fig: fig, holder: holder, source: source });
+    });
+    if (!recorded.length) return;
+
+    var themeName = function () {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default';
+    };
+
+    var renderAll = function () {
       if (!window.mermaid) return;
-      mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: { fontFamily: 'inherit' } });
-      figures.forEach(function (fig, i) {
-        var source = mermaidSource(fig);
-        if (!source) return;
-        var holder = document.createElement('div');
-        holder.className = 'mermaid';
-        fig.style.display = 'none';
-        fig.parentElement.insertBefore(holder, fig);
-        try {
-          mermaid.render('mermaid-' + i, source).then(function (res) {
-            holder.innerHTML = res.svg;
-          }).catch(function () {
-            holder.remove();
-            fig.style.display = '';
-          });
-        } catch (e) { /* ignore */ }
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: themeName(),
+        themeVariables: { fontFamily: 'inherit' }
+      });
+      recorded.forEach(function (r, i) {
+        mermaid.render('mermaid-' + i, r.source).then(function (res) {
+          r.holder.innerHTML = res.svg;
+        }).catch(function () {
+          r.holder.remove();
+          r.fig.style.display = '';
+        });
       });
     };
-    script.onerror = function () { /* CDN 不可用时保留源码块 */ };
+
+    var script = document.createElement('script');
+    script.src = cfg.mermaid_cdn || 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    script.onload = renderAll;
+    script.onerror = function () {
+      recorded.forEach(function (r) { r.holder.remove(); r.fig.style.display = ''; });
+    };
     document.head.appendChild(script);
+
+    // 主题切换时按新配色重绘
+    document.addEventListener('cackle:themechange', renderAll);
   })();
 
   /* ---------- 页内目录 TOC ---------- */
@@ -214,8 +237,12 @@
     var toc = $('#toc');
     if (!nav || !toc) return;
 
-    var heads = $$('.article__content h2, .article__content h3').filter(function (h) {
-      return h.id;
+    // 最大层级由 theme.toc_max_depth 控制（缺省 3 → h2/h3）
+    var maxDepth = parseInt((window.CACKLE_CFG || {}).toc_max_depth, 10) || 3;
+
+    var heads = $$('.article__content h2, .article__content h3, .article__content h4').filter(function (h) {
+      var d = parseInt(h.tagName.charAt(1), 10);
+      return d <= maxDepth && h.id;
     });
     if (!heads.length) {
       toc.hidden = true;
@@ -225,7 +252,7 @@
     heads.forEach(function (h) {
       var a = document.createElement('a');
       a.href = '#' + h.id;
-      a.className = 'toc__link' + (h.tagName === 'H3' ? ' toc__link--h3' : '');
+      a.className = 'toc__link' + (h.tagName === 'H3' ? ' toc__link--h3' : '') + (h.tagName === 'H4' ? ' toc__link--h4' : '');
       a.textContent = h.textContent.replace(/\s*¶\s*$/, '');
       nav.appendChild(a);
     });

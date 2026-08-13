@@ -25,6 +25,9 @@ code_block_line_number: true
 # 页内目录最大层级
 toc_max_depth: 3
 
+# Mermaid 图表 CDN（缺省使用 jsdelivr v11；设为空则跳过加载）
+mermaid_cdn: https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js
+
 # ---------- 语言协商（浏览器 Accept-Language 自动匹配） ----------
 # 访问站点根路径 / 时，根据浏览器「默认请求语言」自动跳转到对应语言的文档；
 # 匹配规则：aliases 显式映射 > 完整匹配 > 主语言前缀匹配 > fallback 兜底。

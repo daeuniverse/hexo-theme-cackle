@@ -7,16 +7,21 @@
   if (site.api_versions) {
     for (var i = 0; i < site.api_versions.length && !currentDoc; i++) {
       var ver = site.api_versions[i];
-      for (var lp in ver.langs) {
-        var ds = ver.langs[lp] || [];
+      var keys = [];
+      for (var lp in ver.langs) keys.push(lp);
+      // 默认语言文档在 v.docs，必须一并扫描
+      if (ver.docs && ver.docs.length) keys.push('__default__');
+      for (var ki = 0; ki < keys.length && !currentDoc; ki++) {
+        var ds = keys[ki] === '__default__' ? ver.docs : ver.langs[keys[ki]];
         for (var j = 0; j < ds.length; j++) {
           if (ds[j].path === page.path) {
             currentDoc = ds[j];
-            currentLang = lp;
+            currentLang = keys[ki] === '__default__'
+              ? (site.api_languages && site.api_languages.length ? site.api_languages[0].path : '')
+              : keys[ki];
             break;
           }
         }
-        if (currentDoc) break;
       }
     }
   }

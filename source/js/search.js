@@ -5,7 +5,9 @@
 (function () {
   'use strict';
 
-  var INDEX_URL = '/search-index.json';
+  var cfg = window.CACKLE_CFG || {};
+  var root = (cfg.root || '/').replace(/\/+$/, '') + '/';
+  var INDEX_URL = root + 'search-index.json';
   var index = null;
   var indexPromise = null;
 
@@ -20,7 +22,10 @@
   var empty = $('#search-empty');
   if (!layer || !layerInput) return;
 
+  var lastFocus = null;
+
   var open = function () {
+    lastFocus = document.activeElement;
     layer.hidden = false;
     document.body.style.overflow = 'hidden';
     setTimeout(function () { layerInput.focus(); }, 80);
@@ -32,16 +37,38 @@
     layerInput.value = '';
     results.innerHTML = '';
     if (empty) empty.hidden = true;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
   };
 
   if (topInput) {
     topInput.addEventListener('focus', open);
     topInput.addEventListener('click', open);
   }
+  // 移动端搜索入口（桌面端 #search-input 在 ≤960px 被隐藏）
+  var searchOpenBtn = $('#search-open-btn');
+  if (searchOpenBtn) {
+    searchOpenBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      open();
+    });
+  }
   $('#search-close').addEventListener('click', close);
   $('#search-scrim').addEventListener('click', close);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !layer.hidden) close();
+  });
+
+  // 焦点陷阱：Tab 在层内循环，避免焦点逃离对话框
+  layer.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var els = Array.prototype.filter.call(layer.querySelectorAll('a[href], button, input, [tabindex]:not([tabindex="-1"])'), function (el) {
+      return !el.disabled && el.offsetParent !== null;
+    });
+    if (!els.length) return;
+    var first = els[0];
+    var last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
   /* ---------- 加载索引 ---------- */
