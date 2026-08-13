@@ -7,10 +7,10 @@
   background: var(--md-code-bg);
   color: var(--md-code-fg);
   border-radius: var(--md-shape-medium);
-  padding: 16px 0;
+  padding: 12px 0;
   overflow: hidden;
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 12px;
+  line-height: 1.2;
 }
 
 .highlight table {
@@ -45,10 +45,14 @@
 
 .highlight .line {
   display: block;
-  min-height: 1.65em;
+  min-height: 1.2em;
   border-radius: 2px;
   transition: background var(--md-motion-1);
 }
+
+/* Hexo 高亮在每行 <span class="line"> 后自带 <br> 换行，
+   display:block 已自行换行，需隐藏 <br> 否则行距翻倍 */
+.highlight .line + br { display: none; }
 
 .highlight .line:hover { background: var(--md-code-line-hover); }
 
